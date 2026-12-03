@@ -113,6 +113,13 @@ vim.api.nvim_create_autocmd('BufWinEnter', {
 -- Diff mode leaves wrap at whatever it already was
 vim.opt.diffopt:append('followwrap')
 
+-- Histogram is Git's recommended algorithm; gitsigns reads this too
+vim.opt.diffopt:append('algorithm:histogram')
+
+-- Prose-aware diff mode
+vim.opt.diffopt:remove('internal')
+vim.o.diffexpr = 'v:lua.require("prose_diff").diffexpr()'
+
 -- Set filetype of a new empty buffer to markdown
 vim.api.nvim_create_autocmd({ 'BufEnter' }, {
     pattern = '{}',

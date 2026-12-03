@@ -24,6 +24,14 @@ return {
         numhl                        = true,  -- Toggle with `:Gitsigns toggle_numhl`
         linehl                       = false, -- Toggle with `:Gitsigns toggle_linehl`
         word_diff                    = false, -- Toggle with `:Gitsigns toggle_word_diff`
+        -- Set explicitly: the default copies 'diffopt', which no longer has `internal`
+        diff_opts                    = {
+            internal         = true,
+            algorithm        = 'histogram',
+            indent_heuristic = true,
+            linematch        = 40,
+            vertical         = true,
+        },
         watch_gitdir                 = {
             follow_files = true
         },
@@ -127,10 +135,14 @@ return {
     config = function(_, opts)
         require('gitsigns').setup(opts)
 
+        -- Pair edited paragraphs by similarity instead of by position in prose buffers
+        require('prose_diff').setup()
+
         -- Enable soft wrap in the hunk preview popup and resize it to fit
         local popup = require('gitsigns.popup')
         local orig_create = popup.create
-        popup.create = function(lines_spec, popup_opts, id)
+        ---@diagnostic disable-next-line: duplicate-set-field
+        popup.create =function(lines_spec, popup_opts, id)
             local winid, bufnr = orig_create(lines_spec, popup_opts, id)
             if id == 'hunk' then
                 vim.wo[winid].wrap = true
