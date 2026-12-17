@@ -1,4 +1,17 @@
 -- Fuzzy Finder (files, LSP, etc)
+
+-- Search gitignored files too, but skip Python build/venv/cache noise
+local rg_ignore_args = {
+    '--no-ignore-vcs',
+    '--hidden',
+    '--glob', '!.git/',
+    '--glob', '!{.venv,venv,env,__pycache__,build,dist,.eggs,htmlcov,site}/',
+    '--glob', '!{.pytest_cache,.mypy_cache,.ruff_cache,.hypothesis,.tox,.nox,.ipynb_checkpoints}/',
+    '--glob', '!.coverage',
+    '--glob', '!*.egg-info/',
+    '--glob', '!*.pyc',
+}
+
 local config = function()
     require('telescope').setup {
         defaults = {
@@ -11,6 +24,12 @@ local config = function()
             },
         },
         pickers = {
+            find_files = {
+                find_command = vim.list_extend({ 'rg', '--files', '--color', 'never' }, vim.deepcopy(rg_ignore_args)),
+            },
+            live_grep = {
+                additional_args = rg_ignore_args,
+            },
             lsp_references = {
                 -- Telescope can't show relative paths with LSP symbols
                 -- See https://github.com/nvim-telescope/telescope.nvim/issues/2906
