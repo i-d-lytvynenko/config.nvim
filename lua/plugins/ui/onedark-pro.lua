@@ -8,6 +8,10 @@ return {
             highlights = { -- Override default highlight groups or create your own
                 -- https://github.com/olimorris/onedarkpro.nvim/blob/main/lua/onedarkpro/highlights/plugins/treesitter.lua
                 ['@variable'] = { fg = '${fg}' },
+                -- No fg, so brackets keep their rainbow-delimiters color.
+                -- A dim gray box: the block cursor hides it on the bracket under the cursor,
+                -- and it is too dark to be mistaken for a second cursor on the partner bracket
+                MatchParen = { bg = '${gray}' },
             },
             styles = { -- For example, to apply bold and italic, use "bold,italic"
                 types = 'NONE', -- Style that is applied to types
