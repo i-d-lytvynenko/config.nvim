@@ -119,6 +119,18 @@ local config = function()
         on_attach = on_attach,
     })
 
+    -- Not in nvim-lspconfig or Mason; installed with `uv tool`
+    vim.lsp.config('alda_ls', {
+        cmd = { 'alda-ls' },
+        filetypes = { 'alda' },
+        capabilities = capabilities,
+        on_init = on_init,
+        on_attach = on_attach,
+    })
+    if vim.fn.executable('alda-ls') == 1 then
+        vim.lsp.enable('alda_ls')
+    end
+
     local function get_python_path(workspace)
         local venv_python = vim.fn.has('win32') == 1 and 'Scripts/python.exe' or 'bin/python'
         for _, pattern in ipairs { '*', '.*' } do
@@ -203,6 +215,8 @@ local config = function()
             vim.lsp.enable(name)
         end
     end
+
+    vim.lsp.inlay_hint.enable()
 end
 
 return {
