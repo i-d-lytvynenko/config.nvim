@@ -1,6 +1,17 @@
+local config = function()
+    vim.filetype.add({ extension = { alda = "alda" } })
+    vim.lsp.config("alda_ls", {
+        cmd = { "alda-ls" },
+        filetypes = { "alda" },
+    })
+    vim.lsp.enable("alda_ls")
+    vim.lsp.inlay_hint.enable()
+end
+
 -- Minimal Alda support
 return {
     'daveyarwood/vim-alda',
+    config = config,
     dependencies = {
         {
             "echasnovski/mini.align", -- `|` padding
