@@ -127,20 +127,6 @@ local config = function()
         on_init = on_init,
         on_attach = on_attach,
     })
-    if vim.fn.executable('alda-ls') == 1 then
-        vim.lsp.enable('alda_ls')
-    end
-
-    local function get_python_path(workspace)
-        local venv_python = vim.fn.has('win32') == 1 and 'Scripts/python.exe' or 'bin/python'
-        for _, pattern in ipairs { '*', '.*' } do
-            local match = vim.fn.glob(table.concat({ workspace, pattern, 'pyvenv.cfg' }, '/'))
-            if match ~= '' then
-                return table.concat({ vim.fs.dirname(match), venv_python }, '/')
-            end
-        end
-        return 'python'
-    end
 
     vim.lsp.config('ruff', {
         init_options = {
@@ -153,13 +139,6 @@ local config = function()
         },
         capabilities = capabilities,
         on_init = function(client)
-            local root = client.config.root_dir
-
-            if root then
-                client.config.interpreter = get_python_path(root)
-            else
-                client.config.interpreter = "python"
-            end
             client.server_capabilities.hoverProvider = false
             on_init(client)
         end,
@@ -176,22 +155,17 @@ local config = function()
                         { uri = vim.uri_from_bufnr(bufnr), version = 0 },
                     },
                 })
-            end, { noremap = true, buffer = 0 })
+            end, { noremap = true, buffer = bufnr })
         end,
         settings = servers['ruff'],
         filetypes = (servers['ruff'] or {}).filetypes,
     })
 
-    vim.lsp.config('basedpyright', {
-        capabilities = capabilities,
-        on_init = function(client)
-            client.server_capabilities.semanticTokensProvider = false
-            on_init(client)
-        end,
-        on_attach = on_attach,
-        settings = servers['basedpyright'],
-        filetypes = (servers['basedpyright'] or {}).filetypes,
-    })
+    -- Config names differ from binary names (lua_ls runs lua-language-server)
+    local function installed(name)
+        local cmd = vim.lsp.config[name].cmd
+        return type(cmd) == 'table' and vim.fn.executable(cmd[1]) == 1
+    end
 
     -- Conditionally run Mason logic
     if not is_immutable_os then
@@ -199,7 +173,7 @@ local config = function()
         if mason_status_ok then
             local ensure = {}
             for _, name in ipairs(vim.tbl_keys(servers)) do
-                if vim.fn.executable(name) ~= 1 then
+                if not installed(name) then
                     table.insert(ensure, name)
                 end
             end
@@ -211,9 +185,12 @@ local config = function()
     end
 
     for _, name in ipairs(vim.tbl_keys(servers)) do
-        if is_immutable_os or vim.fn.executable(name) == 1 then
+        if is_immutable_os or installed(name) then
             vim.lsp.enable(name)
         end
+    end
+    if installed('alda_ls') then
+        vim.lsp.enable('alda_ls')
     end
 
     vim.lsp.inlay_hint.enable()
